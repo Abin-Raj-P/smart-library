@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block title %}Pay Fine - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <!-- Fine Summary Card -->
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:14px;overflow:hidden;">
+                <div style="background:#1a1a2e;padding:24px;text-align:center;">
+                    <i class="fas fa-file-invoice-dollar fa-3x mb-3" style="color:#e8b86d;"></i>
+                    <h4 style="color:#fff;margin-bottom:4px;">Pay Fine</h4>
+                    <p style="color:#94a3b8;font-size:0.88rem;margin:0;">Complete your payment below</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <small style="color:#6b7280;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;display:block;">Book</small>
+                            <strong style="font-size:0.9rem;">{{ fine.borrow_record.book_copy.book.title }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small style="color:#6b7280;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;display:block;">Reason</small>
+                            <strong style="font-size:0.9rem;">{{ fine.reason }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small style="color:#6b7280;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;display:block;">Issued On</small>
+                            <strong style="font-size:0.9rem;">{{ fine.issued_at|date:"d M Y" }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small style="color:#6b7280;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;display:block;">Amount Due</small>
+                            <strong style="font-size:1.4rem;color:#dc2626;">₹{{ fine.amount }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Select Payment Method</h5>
+                    <form method="POST" id="payment-form">
+                        {% csrf_token %}
+
+                        <!-- Payment method selection -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="cash" value="cash">
+                                <label class="btn w-100 py-3" for="cash" style="border:2px solid #e5e0d8;border-radius:12px;font-weight:500;">
+                                    <i class="fas fa-money-bill-wave fa-2x d-block mb-2" style="color:#16a34a;"></i>
+                                    Cash
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="upi" value="upi">
+                                <label class="btn w-100 py-3" for="upi" style="border:2px solid #e5e0d8;border-radius:12px;font-weight:500;">
+                                    <i class="fas fa-mobile-alt fa-2x d-block mb-2" style="color:#7c3aed;"></i>
+                                    UPI
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="card" value="card">
+                                <label class="btn w-100 py-3" for="card" style="border:2px solid #e5e0d8;border-radius:12px;font-weight:500;">
+                                    <i class="fas fa-credit-card fa-2x d-block mb-2" style="color:#0284c7;"></i>
+                                    Card
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="wallet" value="wallet">
+                                <label class="btn w-100 py-3" for="wallet" style="border:2px solid #e5e0d8;border-radius:12px;font-weight:500;">
+                                    <i class="fas fa-wallet fa-2x d-block mb-2" style="color:#d97706;"></i>
+                                    Wallet
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Cash instructions -->
+                        <div id="cash-info" class="alert mb-3" style="background:#dcfce7;border:none;border-radius:10px;display:none;">
+                            <i class="fas fa-info-circle me-2" style="color:#16a34a;"></i>
+                            <span style="color:#16a34a;font-size:0.88rem;">Please visit the library counter to pay ₹{{ fine.amount }} in cash. Your record will be updated immediately.</span>
+                        </div>
+
+                        <!-- UPI instructions -->
+                        <div id="upi-info" style="display:none;" class="mb-3">
+                            <div class="alert mb-3" style="background:#ede9fe;border:none;border-radius:10px;">
+                                <i class="fas fa-mobile-alt me-2" style="color:#7c3aed;"></i>
+                                <span style="color:#7c3aed;font-size:0.88rem;">Pay ₹{{ fine.amount }} to UPI ID: <strong>library@upi</strong> and enter the transaction ID below.</span>
+                            </div>
+                            <label class="form-label">UPI Transaction ID</label>
+                            <input type="text" name="transaction_id" id="upi-txn" class="form-control" placeholder="e.g. 123456789012">
+                        </div>
+
+                        <!-- Card instructions -->
+                        <div id="card-info" style="display:none;" class="mb-3">
+                            <div class="alert mb-3" style="background:#dbeafe;border:none;border-radius:10px;">
+                                <i class="fas fa-credit-card me-2" style="color:#0284c7;"></i>
+                                <span style="color:#0284c7;font-size:0.88rem;">Use the card terminal at the library counter. Enter the transaction ID from your receipt.</span>
+                            </div>
+                            <label class="form-label">Card Transaction ID</label>
+                            <input type="text" name="transaction_id" id="card-txn" class="form-control" placeholder="e.g. TXN123456">
+                        </div>
+
+                        <!-- Wallet info -->
+                        <div id="wallet-info" class="alert mb-3" style="background:#fef3c7;border:none;border-radius:10px;display:none;">
+                            <i class="fas fa-wallet me-2" style="color:#d97706;"></i>
+                            <span style="color:#d97706;font-size:0.88rem;">₹{{ fine.amount }} will be deducted from your library wallet balance.</span>
+                        </div>
+
+                        <!-- Total -->
+                        <div class="d-flex justify-content-between align-items-center p-3 mb-4 rounded" style="background:#f5f3ee;">
+                            <span class="fw-bold">Total Amount</span>
+                            <span class="fw-bold" style="font-size:1.3rem;color:#dc2626;">₹{{ fine.amount }}</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success flex-grow-1 py-2">
+                                <i class="fas fa-check-circle me-2"></i>Confirm Payment
+                            </button>
+                            <a href="{% url 'fines:fine_list' %}" class="btn py-2" style="border:1px solid #e5e0d8;">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const methods = ['cash', 'upi', 'card', 'wallet'];
+
+methods.forEach(method => {
+    document.getElementById(method).addEventListener('change', function() {
+        // Hide all info boxes
+        methods.forEach(m => {
+            const el = document.getElementById(m + '-info');
+            if (el) el.style.display = 'none';
+        });
+        // Show selected
+        const selected = document.getElementById(method + '-info');
+        if (selected) selected.style.display = 'block';
+
+        // Update label borders
+        methods.forEach(m => {
+            const label = document.querySelector(`label[for="${m}"]`);
+            label.style.border = '2px solid #e5e0d8';
+            label.style.background = '';
+        });
+        const activeLabel = document.querySelector(`label[for="${method}"]`);
+        activeLabel.style.border = '2px solid #1a1a2e';
+        activeLabel.style.background = '#f5f3ee';
+    });
+});
+
+// Form validation
+document.getElementById('payment-form').addEventListener('submit', function(e) {
+    const selected = document.querySelector('input[name="payment_method"]:checked');
+    if (!selected) {
+        e.preventDefault();
+        alert('Please select a payment method.');
+        return;
+    }
+    if (selected.value === 'upi') {
+        const txn = document.getElementById('upi-txn').value.trim();
+        if (!txn) {
+            e.preventDefault();
+            alert('Please enter your UPI transaction ID.');
+            return;
+        }
+        // Copy to main transaction_id field
+        document.getElementById('upi-txn').name = 'transaction_id';
+    }
+    if (selected.value === 'card') {
+        const txn = document.getElementById('card-txn').value.trim();
+        if (!txn) {
+            e.preventDefault();
+            alert('Please enter your card transaction ID.');
+            return;
+        }
+        document.getElementById('card-txn').name = 'transaction_id';
+    }
+});
+</script>
+{% endblock %}

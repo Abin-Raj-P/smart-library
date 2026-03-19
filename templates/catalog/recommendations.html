@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Recommendations - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Recommended for You</h2>
+        <p class="text-muted">Based on your reading history and preferences</p>
+    </div>
+    <div class="row g-4">
+        {% for book in books %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm book-card">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" class="card-img-top" style="height:200px;object-fit:cover;" alt="{{ book.title }}">
+                {% else %}
+                <div class="bg-primary text-white d-flex align-items-center justify-content-center" style="height:200px;">
+                    <i class="fas fa-book fa-3x opacity-50"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge bg-warning text-dark mb-1"><i class="fas fa-star me-1"></i>Recommended</span>
+                    <h6 class="fw-bold mb-1">{{ book.title }}</h6>
+                    <p class="text-muted small">{% for a in book.authors.all %}{{ a.full_name }}{% endfor %}</p>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-star fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">Borrow some books first to get recommendations!</h5>
+            <a href="{% url 'catalog:book_list' %}" class="btn btn-primary mt-3">Browse Books</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

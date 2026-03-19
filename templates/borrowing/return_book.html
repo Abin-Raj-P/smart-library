@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Return Book - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-undo-alt fa-4x text-success mb-3"></i>
+                    <h4 class="fw-bold mb-2">Return Book</h4>
+                    <p class="text-muted mb-1">Book: <strong>{{ record.book_copy.book.title }}</strong></p>
+                    <p class="text-muted mb-1">Member: <strong>{{ record.user.username }}</strong></p>
+                    <p class="text-muted mb-4">Due Date: <strong>{{ record.due_date|date:"d M Y" }}</strong>
+                        {% if record.is_overdue %}
+                        <span class="badge bg-danger ms-2">Overdue {{ record.days_overdue }} days</span>
+                        {% endif %}
+                    </p>
+                    {% if record.is_overdue %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        A fine will be applied for {{ record.days_overdue }} overdue days.
+                    </div>
+                    {% endif %}
+                    <form method="POST" class="d-flex gap-3 justify-content-center">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success px-4">Confirm Return</button>
+                        <a href="{% url 'borrowing:borrow_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Library{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="fas fa-book-open me-2"></i>Smart Library
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto ms-3">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'catalog:book_list' %}">
+                        <i class="fas fa-book me-1"></i>Books
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'catalog:search' %}">
+                        <i class="fas fa-search me-1"></i>Search
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'borrowing:borrow_list' %}">
+                        <i class="fas fa-book-reader me-1"></i>Borrowing
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'reservations:seat_map' %}">
+                        <i class="fas fa-chair me-1"></i>Seats
+                    </a>
+                </li>
+                {% if user.role in 'librarian,admin' %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'analytics:dashboard' %}">
+                        <i class="fas fa-chart-bar me-1"></i>Analytics
+                    </a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+
+            <form class="d-flex me-3" action="{% url 'catalog:search' %}" method="GET">
+                <input class="form-control me-0" type="search" name="q" placeholder="Search books..." style="width:200px;border-radius:8px 0 0 8px;">
+                <button class="btn btn-outline-light" type="submit" style="border-radius:0 8px 8px 0;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                        <div style="width:32px;height:32px;border-radius:50%;background:#e8b86d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#1a1a2e;">
+                            {{ user.username|first|upper }}
+                        </div>
+                        {{ user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="px-3 py-2 border-bottom mb-1">
+                            <small class="text-muted" style="font-size:0.75rem;">Signed in as</small>
+                            <p class="mb-0 fw-bold" style="font-size:0.88rem;">{{ user.username }}</p>
+                        </li>
+                        <li><a class="dropdown-item" href="{% url 'users:dashboard' %}"><i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard</a></li>
+                        <li><a class="dropdown-item" href="{% url 'users:profile' %}"><i class="fas fa-user me-2 text-primary"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'fines:fine_list' %}"><i class="fas fa-money-bill me-2 text-warning"></i>My Fines</a></li>
+                        <li><a class="dropdown-item" href="{% url 'reservations:my_bookings' %}"><i class="fas fa-chair me-2 text-success"></i>My Bookings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'users:login' %}">Login</a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm" href="{% url 'users:register' %}" style="background:#e8b86d;color:#1a1a2e;font-weight:600;border-radius:8px;padding:7px 16px;">
+                        <i class="fas fa-user-plus me-1"></i>Register
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="py-4 mt-5" style="background:#1a1a2e;border-top:3px solid #e8b86d;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5 style="color:#e8b86d;font-family:'Georgia',serif;">
+                    <i class="fas fa-book-open me-2"></i>Smart Library
+                </h5>
+                <p class="small" style="color:#94a3b8;">A modern library management system with smart recommendations and QR checkout.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6 style="color:#e8b86d;">Quick Links</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="{% url 'catalog:book_list' %}" style="color:#94a3b8;text-decoration:none;">Browse Books</a></li>
+                    <li><a href="{% url 'catalog:search' %}" style="color:#94a3b8;text-decoration:none;">Search</a></li>
+                    <li><a href="{% url 'reservations:seat_map' %}" style="color:#94a3b8;text-decoration:none;">Book a Seat</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6 style="color:#e8b86d;">Contact</h6>
+                <p class="small" style="color:#94a3b8;">
+                    <i class="fas fa-envelope me-2"></i>library@smartlib.com<br>
+                    <i class="fas fa-phone me-2"></i>+91 98765 43210
+                </p>
+            </div>
+        </div>
+        <hr style="border-color:rgba(255,255,255,0.1);">
+        <p class="text-center small mb-0" style="color:#64748b;">© 2024 Smart Library. Built with Django & PostgreSQL.</p>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Payment Receipt - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm" style="border-radius:14px;overflow:hidden;">
+
+                <!-- Success Header -->
+                <div style="background:#16a34a;padding:32px;text-align:center;">
+                    <div style="width:70px;height:70px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="fas fa-check fa-2x" style="color:#fff;"></i>
+                    </div>
+                    <h4 style="color:#fff;margin-bottom:4px;">Payment Successful!</h4>
+                    <p style="color:rgba(255,255,255,0.8);font-size:0.88rem;margin:0;">Your fine has been cleared</p>
+                </div>
+
+                <!-- Receipt Body -->
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="text-transform:uppercase;letter-spacing:0.5px;font-size:0.78rem;color:#6b7280;">
+                        Payment Receipt
+                    </h6>
+
+                    <div style="background:#f5f3ee;border-radius:10px;padding:20px;margin-bottom:20px;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Receipt No.</span>
+                            <strong style="font-size:0.88rem;">{{ payment.transaction_id }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Member</span>
+                            <strong style="font-size:0.88rem;">{{ fine.user.username }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Book</span>
+                            <strong style="font-size:0.88rem;">{{ fine.borrow_record.book_copy.book.title }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Reason</span>
+                            <strong style="font-size:0.88rem;">{{ fine.reason }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Payment Method</span>
+                            <strong style="font-size:0.88rem;">{{ payment.get_payment_method_display }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color:#6b7280;font-size:0.88rem;">Date & Time</span>
+                            <strong style="font-size:0.88rem;">{{ payment.paid_at|date:"d M Y, h:i A" }}</strong>
+                        </div>
+                        <hr style="border-color:#e5e0d8;">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">Amount Paid</span>
+                            <strong style="font-size:1.2rem;color:#16a34a;">₹{{ payment.amount }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="alert mb-4" style="background:#dcfce7;border:none;border-radius:10px;">
+                        <i class="fas fa-check-circle me-2" style="color:#16a34a;"></i>
+                        <span style="color:#16a34a;font-size:0.88rem;">Your fine has been cleared. Thank you for your payment!</span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'fines:fine_list' %}" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-list me-2"></i>View All Fines
+                        </a>
+                        <a href="{% url 'users:dashboard' %}" class="btn flex-grow-1" style="border:1px solid #e5e0d8;">
+                            <i class="fas fa-home me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

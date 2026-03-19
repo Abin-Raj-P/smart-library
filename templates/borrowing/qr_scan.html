@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}QR Scanner - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-qrcode fa-4x mb-3" style="color:#e8b86d;"></i>
+                    <h4 class="fw-bold mb-2">Scan Book QR Code</h4>
+                    <p class="text-muted mb-4">Point your camera at the book's QR code to checkout instantly.</p>
+                    <div id="reader" class="mb-4" style="border:2px dashed #e5e0d8;border-radius:12px;padding:10px;"></div>
+                    <div id="result" class="mb-3" style="display:none;">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span id="result-text"></span>
+                        </div>
+                    </div>
+                    <p class="text-muted small">Make sure your browser has camera permission enabled.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const html5QrCode = new Html5Qrcode("reader");
+
+html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    function(decodedText, decodedResult) {
+        // QR code scanned successfully
+        const parts = decodedText.split('|');
+        if (parts[0] === 'LIBRARY' && parts[1] === 'COPY') {
+            const copyId = parts[2];
+            const copyNumber = parts[3];
+            const bookTitle = parts[4];
+
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result-text').textContent =
+                'Book detected: ' + bookTitle + ' (Copy: ' + copyNumber + ')';
+
+            html5QrCode.stop();
+
+            // Redirect to issue page with copy pre-selected
+            setTimeout(function() {
+                window.location.href = '/borrowing/issue/?copy=' + copyId;
+            }, 1500);
+        }
+    },
+    function(errorMessage) {
+        // Scanning in progress - ignore errors
+    }
+).catch(function(err) {
+    document.getElementById('reader').innerHTML =
+        '<p class="text-danger p-3"><i class="fas fa-exclamation-triangle me-2"></i>Camera access denied. Please allow camera permission and refresh.</p>';
+});
+</script>
+{% endblock %}

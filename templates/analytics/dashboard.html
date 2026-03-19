@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Analytics - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Analytics Dashboard</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="card border-0 bg-primary text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ total_books }}</h3>
+                <small class="opacity-75">Total Books</small>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 bg-success text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ total_members }}</h3>
+                <small class="opacity-75">Members</small>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 bg-info text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ total_borrows }}</h3>
+                <small class="opacity-75">Total Borrows</small>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 bg-warning text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ active_borrows }}</h3>
+                <small class="opacity-75">Active</small>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 bg-danger text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ overdue_borrows }}</h3>
+                <small class="opacity-75">Overdue</small>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card border-0 bg-dark text-white text-center p-3">
+                <h3 class="fw-bold mb-0">{{ total_fines }}</h3>
+                <small class="opacity-75">Unpaid Fines</small>
+            </div>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold mb-0">Popular Books</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="popularChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+fetch("{% url 'analytics:popular_books' %}")
+    .then(r => r.json())
+    .then(data => {
+        new Chart(document.getElementById('popularChart'), {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.title),
+                datasets: [{
+                    label: 'Times Borrowed',
+                    data: data.map(d => d.borrow_count),
+                    backgroundColor: 'rgba(13,110,253,0.7)',
+                    borderRadius: 6,
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Seat Map - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Reading Rooms</h2>
+            <p class="text-muted mb-0">Select a seat to make a reservation</p>
+        </div>
+        <a href="{% url 'reservations:my_bookings' %}" class="btn btn-outline-primary">
+            <i class="fas fa-calendar me-2"></i>My Bookings
+        </a>
+    </div>
+    {% for room in rooms %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-door-open me-2 text-primary"></i>{{ room.name }}
+                <small class="text-muted fw-normal ms-2">Capacity: {{ room.capacity }}</small>
+            </h5>
+            {% if room.description %}<p class="text-muted small mb-0 mt-1">{{ room.description }}</p>{% endif %}
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                {% for seat in room.seats.all %}
+                <div class="col-6 col-md-3 col-lg-2">
+                    <a href="{% url 'reservations:book_seat' %}?seat={{ seat.id }}" class="text-decoration-none">
+                        <div class="card text-center py-3 border {% if seat.is_active %}border-success{% else %}border-danger{% endif %}">
+                            <i class="fas fa-chair fa-2x {% if seat.is_active %}text-success{% else %}text-danger{% endif %} mb-1"></i>
+                            <small class="fw-semibold">{{ seat.seat_number }}</small>
+                            <small class="text-muted d-block" style="font-size:10px;">{% if seat.is_active %}Available{% else %}Inactive{% endif %}</small>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-12 text-muted text-center py-3">No seats in this room yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-door-open fa-4x text-muted mb-3"></i>
+        <h5 class="text-muted">No reading rooms available yet.</h5>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Fines - Smart Library{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Fines</h2>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Amount</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fine in fines %}
+                        <tr>
+                            <td>{{ fine.user.username }}</td>
+                            <td>{{ fine.borrow_record.book_copy.book.title }}</td>
+                            <td><strong>₹{{ fine.amount }}</strong></td>
+                            <td>{{ fine.reason }}</td>
+                            <td>
+                                <span class="badge bg-{% if fine.status == 'unpaid' %}danger{% elif fine.status == 'paid' %}success{% else %}secondary{% endif %}">
+                                    {{ fine.status|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if fine.status == 'unpaid' %}
+                                    {% if user.role in 'librarian,admin' %}
+                                    <a href="{% url 'fines:waive_fine' fine.pk %}" class="btn btn-sm btn-outline-warning">Waive</a>
+                                    {% else %}
+                                    <a href="{% url 'fines:pay_fine' fine.pk %}" class="btn btn-sm btn-outline-success">Pay</a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No fines found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

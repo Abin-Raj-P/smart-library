@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Smart Library{% endblock %}
+
+{% block content %}
+<div style="background:#1a1a2e;padding:32px 0;margin-bottom:32px;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 style="color:#fff;font-family:'Georgia',serif;margin-bottom:6px;">
+                    Welcome back, {{ user.username }}!
+                </h2>
+                <span style="background:#e8b86d;color:#1a1a2e;padding:3px 12px;border-radius:20px;font-size:0.8rem;font-weight:700;">
+                    {{ user.role|title }}
+                </span>
+            </div>
+            <a href="{% url 'users:profile' %}" class="btn btn-sm" style="border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;">
+                <i class="fas fa-user me-1"></i>View Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        {% if user.role == 'member' %}
+        <div class="col-6 col-md-3">
+            <div class="card border-0 h-100" style="background:#1a1a2e;border-radius:14px;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-book fa-2x mb-2" style="color:#e8b86d;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ active_borrows }}</h3>
+                    <small style="color:#94a3b8;">Active Borrows</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 h-100" style="background:#dc2626;border-radius:14px;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-clock fa-2x mb-2" style="color:#fecaca;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ overdue_books }}</h3>
+                    <small style="color:#fecaca;">Overdue Books</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 h-100" style="background:#d97706;border-radius:14px;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-money-bill fa-2x mb-2" style="color:#fef3c7;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ unpaid_fines }}</h3>
+                    <small style="color:#fef3c7;">Unpaid Fines</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 h-100" style="background:#16a34a;border-radius:14px;">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-star fa-2x mb-2" style="color:#dcfce7;"></i>
+                    <a href="{% url 'catalog:recommendations' %}" style="color:#fff;text-decoration:none;">
+                        <h3 class="fw-bold mb-0" style="color:#fff;">View</h3>
+                    </a>
+                    <small style="color:#dcfce7;">Recommendations</small>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#1a1a2e;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-book fa-2x mb-2" style="color:#e8b86d;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ total_books }}</h3>
+                    <small style="color:#94a3b8;">Total Books</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#16a34a;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-users fa-2x mb-2" style="color:#dcfce7;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ total_members }}</h3>
+                    <small style="color:#dcfce7;">Members</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#0284c7;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-book-reader fa-2x mb-2" style="color:#e0f2fe;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ active_borrows }}</h3>
+                    <small style="color:#e0f2fe;">Active Borrows</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#dc2626;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-clock fa-2x mb-2" style="color:#fecaca;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ overdue_books }}</h3>
+                    <small style="color:#fecaca;">Overdue</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#d97706;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-money-bill fa-2x mb-2" style="color:#fef3c7;"></i>
+                    <h3 class="fw-bold mb-0" style="color:#fff;">{{ unpaid_fines }}</h3>
+                    <small style="color:#fef3c7;">Unpaid Fines</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card border-0 h-100" style="background:#7c3aed;border-radius:14px;">
+                <div class="card-body text-center py-3">
+                    <i class="fas fa-chart-bar fa-2x mb-2" style="color:#ede9fe;"></i>
+                    <a href="{% url 'analytics:dashboard' %}" style="text-decoration:none;">
+                        <h3 class="fw-bold mb-0" style="color:#fff;font-size:1rem;">Analytics</h3>
+                    </a>
+                    <small style="color:#ede9fe;">View Reports</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mb-4" style="border-radius:14px;border:1px solid #e5e0d8;">
+        <div class="card-body p-4">
+            <h6 class="fw-bold mb-3" style="text-transform:uppercase;letter-spacing:0.8px;font-size:0.8rem;color:#6b7280;">
+                Quick Actions
+            </h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user.role == 'member' %}
+                <a href="{% url 'catalog:book_list' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-book me-1"></i>Browse Books
+                </a>
+                <a href="{% url 'catalog:search' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-search me-1"></i>Search
+                </a>
+                <a href="{% url 'reservations:seat_map' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-chair me-1"></i>Book a Seat
+                </a>
+                <a href="{% url 'catalog:recommendations' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-star me-1"></i>Recommendations
+                </a>
+                <a href="{% url 'fines:fine_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-money-bill me-1"></i>My Fines
+                </a>
+                <a href="{% url 'borrowing:borrow_history' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-history me-1"></i>History
+                </a>
+                {% else %}
+                <a href="{% url 'borrowing:issue_book' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>Issue Book
+                </a>
+                <a href="{% url 'borrowing:borrow_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-list me-1"></i>All Borrows
+                </a>
+                <a href="{% url 'catalog:add_book' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-book me-1"></i>Add Book
+                </a>
+                <a href="{% url 'users:member_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-users me-1"></i>Members
+                </a>
+                <a href="{% url 'fines:fine_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-money-bill me-1"></i>Fines
+                </a>
+                <a href="{% url 'analytics:dashboard' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                    <i class="fas fa-chart-bar me-1"></i>Analytics
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Borrows Table -->
+    <div class="card" style="border-radius:14px;border:1px solid #e5e0d8;">
+        <div class="card-body p-0">
+            <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
+                <h5 class="fw-bold mb-0">
+                    <i class="fas fa-history me-2" style="color:#e8b86d;"></i>Recent Borrows
+                </h5>
+                <a href="{% url 'borrowing:borrow_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;font-size:0.8rem;">
+                    View All
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead style="background:#fafaf8;">
+                        <tr>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Book</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Member</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Borrow Date</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Due Date</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_borrows %}
+                        <tr style="border-bottom:1px solid #f0ede8;">
+                            <td style="padding:14px 20px;"><strong>{{ record.book_copy.book.title }}</strong></td>
+                            <td style="padding:14px 20px;">{{ record.user.username }}</td>
+                            <td style="padding:14px 20px;">{{ record.borrow_date|date:"d M Y" }}</td>
+                            <td style="padding:14px 20px;">{{ record.due_date|date:"d M Y" }}</td>
+                            <td style="padding:14px 20px;">
+                                {% if record.status == 'active' %}
+                                <span style="background:#dcfce7;color:#16a34a;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">Active</span>
+                                {% elif record.status == 'overdue' %}
+                                <span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">Overdue</span>
+                                {% elif record.status == 'returned' %}
+                                <span style="background:#f1f5f9;color:#64748b;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">Returned</span>
+                                {% else %}
+                                <span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">{{ record.status|title }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align:center;padding:48px 20px;color:#6b7280;">
+                                <i class="fas fa-inbox fa-3x mb-3 d-block" style="color:#e5e0d8;"></i>
+                                No borrow records yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

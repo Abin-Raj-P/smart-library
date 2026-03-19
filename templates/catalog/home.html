@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Smart Library - Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="hero-section">
+    <i class="fas fa-book-open hero-icon"></i>
+    <div class="container position-relative" style="z-index:1;">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <p class="text-uppercase mb-3" style="color:var(--accent);font-size:0.8rem;font-weight:600;letter-spacing:3px;">
+                    <i class="fas fa-star me-2"></i>Smart Library Management System
+                </p>
+                <h1 class="hero-title">
+                    Your Gateway to<br><span>Knowledge & Learning</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Discover thousands of books, reserve your study space, get AI-powered recommendations and manage your library experience all in one place.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'catalog:book_list' %}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-book me-2"></i>Browse Books
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'users:register' %}" class="btn btn-lg" style="border:2px solid rgba(255,255,255,0.2);color:#fff;background:transparent;">
+                        <i class="fas fa-user-plus me-2"></i>Join Free
+                    </a>
+                    {% else %}
+                    <a href="{% url 'users:dashboard' %}" class="btn btn-lg" style="border:2px solid rgba(255,255,255,0.2);color:#fff;background:transparent;">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-4">
+                <h4>{{ total_books }}+</h4>
+                <small>Books in Collection</small>
+            </div>
+            <div class="col-4">
+                <h4>{{ available_books }}</h4>
+                <small>Available Now</small>
+            </div>
+            <div class="col-4">
+                <h4>{{ categories.count }}</h4>
+                <small>Categories</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="container py-5">
+    <p class="text-uppercase mb-1" style="color:var(--accent);font-size:0.75rem;font-weight:600;letter-spacing:2px;">Explore</p>
+    <h2 class="section-title">Browse by Category</h2>
+    <p class="section-subtitle">Find books organized by topic and genre</p>
+    <div class="row g-3 mb-5">
+        {% for category in categories %}
+        <div class="col-6 col-md-3 col-lg-2">
+            <a href="{% url 'catalog:book_list' %}?category={{ category.id }}" class="text-decoration-none">
+                <div class="category-card card border-0 text-center py-4 h-100">
+                    <div class="card-body p-2">
+                        <i class="fas fa-folder-open fa-2x mb-2" style="color:var(--accent);"></i>
+                        <p class="fw-600 mb-0 small" style="color:var(--text-main);font-weight:600;">{{ category.name }}</p>
+                        <small style="color:var(--text-muted);">{{ category.books.count }} books</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p class="text-muted">No categories yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Featured Books -->
+    <p class="text-uppercase mb-1" style="color:var(--accent);font-size:0.75rem;font-weight:600;letter-spacing:2px;">Collection</p>
+    <h2 class="section-title">Recently Added Books</h2>
+    <p class="section-subtitle">Fresh additions to our library collection</p>
+
+    <div class="row g-4">
+        {% for book in featured_books %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card book-card h-100">
+                {% if book.cover_image %}
+                <div style="overflow:hidden;">
+                    <img src="{{ book.cover_image.url }}" class="card-img-top" alt="{{ book.title }}" style="height:220px;object-fit:cover;">
+                </div>
+                {% else %}
+                <div class="img-placeholder">
+                    <i class="fas fa-book fa-3x" style="color:var(--accent);opacity:0.6;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge" style="background:#ede9fe;color:#7c3aed;margin-bottom:8px;">{{ book.get_resource_type_display }}</span>
+                    <h6 style="font-family:'Inter',sans-serif;font-weight:700;font-size:0.92rem;margin-bottom:4px;color:var(--text-main);">{{ book.title }}</h6>
+                    <p style="color:var(--text-muted);font-size:0.8rem;margin-bottom:8px;">
+                        {% for author in book.authors.all %}{{ author.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </p>
+                    {% if book.is_available %}
+                    <span class="badge badge-available"><i class="fas fa-check me-1"></i>Available ({{ book.available_copies }})</span>
+                    {% else %}
+                    <span class="badge badge-unavailable"><i class="fas fa-times me-1"></i>Unavailable</span>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-primary btn-sm w-100">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-book fa-4x mb-3" style="color:var(--border);"></i>
+            <h5 style="color:var(--text-muted);">No books added yet.</h5>
+            {% if user.is_authenticated and user.role in 'librarian,admin' %}
+            <a href="{% url 'catalog:add_book' %}" class="btn btn-primary mt-3">Add First Book</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Features section -->
+<div style="background:#f0ece4;padding:70px 0;">
+    <div class="container">
+        <p class="text-uppercase text-center mb-1" style="color:var(--accent);font-size:0.75rem;font-weight:600;letter-spacing:2px;">Why Us</p>
+        <h2 class="section-title text-center">Built for Modern Libraries</h2>
+        <p class="section-subtitle text-center">Innovative features that make library management effortless</p>
+        <div class="row g-4 mt-2">
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:#ede9fe;">
+                        <i class="fas fa-qrcode" style="color:#7c3aed;"></i>
+                    </div>
+                    <h5 style="font-size:1rem;margin-bottom:8px;">QR Code Checkout</h5>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Scan and borrow books instantly without any manual process or paperwork.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:#fef3c7;">
+                        <i class="fas fa-star" style="color:#d97706;"></i>
+                    </div>
+                    <h5 style="font-size:1rem;margin-bottom:8px;">Smart Recommendations</h5>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Get personalized book suggestions based on your reading history and preferences.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:#dcfce7;">
+                        <i class="fas fa-chair" style="color:#16a34a;"></i>
+                    </div>
+                    <h5 style="font-size:1rem;margin-bottom:8px;">Seat Booking</h5>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Reserve reading room seats in advance with real-time availability checking.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:#fee2e2;">
+                        <i class="fas fa-bell" style="color:#dc2626;"></i>
+                    </div>
+                    <h5 style="font-size:1rem;margin-bottom:8px;">Auto Reminders</h5>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Never miss a due date with automatic email notifications and fine alerts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
