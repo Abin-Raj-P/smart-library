@@ -19,7 +19,7 @@
                     Discover thousands of books, reserve your study space, get AI-powered recommendations and manage your library experience all in one place.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{% url 'catalog:book_list' %}" class="btn btn-accent btn-lg">
+                    <a href="{% url 'book_list' %}" class="btn btn-accent btn-lg">
                         <i class="fas fa-book me-2"></i>Browse Books
                     </a>
                     {% if not user.is_authenticated %}
@@ -65,7 +65,7 @@
     <div class="row g-3 mb-5">
         {% for category in categories %}
         <div class="col-6 col-md-3 col-lg-2">
-            <a href="{% url 'catalog:book_list' %}?category={{ category.id }}" class="text-decoration-none">
+            <a href="{% url 'book_list' %}?category={{ category.id }}" class="text-decoration-none">
                 <div class="category-card card border-0 text-center py-4 h-100">
                     <div class="card-body p-2">
                         <i class="fas fa-folder-open fa-2x mb-2" style="color:var(--accent);"></i>
@@ -113,7 +113,7 @@
                     {% endif %}
                 </div>
                 <div class="card-footer">
-                    <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-primary btn-sm w-100">
+                    <a href="{% url 'book_detail' book.slug %}" class="btn btn-primary btn-sm w-100">
                         View Details
                     </a>
                 </div>
@@ -124,7 +124,7 @@
             <i class="fas fa-book fa-4x mb-3" style="color:var(--border);"></i>
             <h5 style="color:var(--text-muted);">No books added yet.</h5>
             {% if user.is_authenticated and user.role in 'librarian,admin' %}
-            <a href="{% url 'catalog:add_book' %}" class="btn btn-primary mt-3">Add First Book</a>
+            <a href="{% url 'add_book' %}" class="btn btn-primary mt-3">Add First Book</a>
             {% endif %}
         </div>
         {% endfor %}

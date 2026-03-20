@@ -108,3 +108,13 @@ def generate_qr_view(request, copy_id):
 @login_required
 def qr_scan_view(request):
     return render(request, 'borrowing/qr_scan.html')
+
+
+@login_required
+def book_copies_view(request):
+    if request.user.role not in ('librarian', 'admin'):
+        messages.error(request, 'Access denied.')
+        return redirect('borrowing:borrow_list')
+    from catalog.models import BookCopy
+    copies = BookCopy.objects.all().select_related('book')
+    return render(request, 'borrowing/book_copies.html', {'copies': copies})

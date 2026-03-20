@@ -13,7 +13,7 @@
                     <form method="POST" class="d-flex gap-3 justify-content-center">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
-                        <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        <a href="{% url 'book_detail' book.slug %}" class="btn btn-outline-secondary px-4">Cancel</a>
                     </form>
                 </div>
             </div>

@@ -56,7 +56,7 @@
             <div class="card border-0 h-100" style="background:#16a34a;border-radius:14px;">
                 <div class="card-body text-center py-4">
                     <i class="fas fa-star fa-2x mb-2" style="color:#dcfce7;"></i>
-                    <a href="{% url 'catalog:recommendations' %}" style="color:#fff;text-decoration:none;">
+                    <a href="{% url 'recommendations' %}" style="color:#fff;text-decoration:none;">
                         <h3 class="fw-bold mb-0" style="color:#fff;">View</h3>
                     </a>
                     <small style="color:#dcfce7;">Recommendations</small>
@@ -132,16 +132,16 @@
             </h6>
             <div class="d-flex flex-wrap gap-2">
                 {% if user.role == 'member' %}
-                <a href="{% url 'catalog:book_list' %}" class="btn btn-primary btn-sm">
+                <a href="{% url 'book_list' %}" class="btn btn-primary btn-sm">
                     <i class="fas fa-book me-1"></i>Browse Books
                 </a>
-                <a href="{% url 'catalog:search' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                <a href="{% url 'search' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
                     <i class="fas fa-search me-1"></i>Search
                 </a>
                 <a href="{% url 'reservations:seat_map' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
                     <i class="fas fa-chair me-1"></i>Book a Seat
                 </a>
-                <a href="{% url 'catalog:recommendations' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                <a href="{% url 'recommendations' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
                     <i class="fas fa-star me-1"></i>Recommendations
                 </a>
                 <a href="{% url 'fines:fine_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
@@ -157,7 +157,7 @@
                 <a href="{% url 'borrowing:borrow_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
                     <i class="fas fa-list me-1"></i>All Borrows
                 </a>
-                <a href="{% url 'catalog:add_book' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                <a href="{% url 'add_book' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
                     <i class="fas fa-book me-1"></i>Add Book
                 </a>
                 <a href="{% url 'users:member_list' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">

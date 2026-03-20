@@ -28,38 +28,83 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'catalog:book_list' %}">
+                    <a class="nav-link" href="{% url 'book_list' %}">
                         <i class="fas fa-book me-1"></i>Books
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'catalog:search' %}">
+                    <a class="nav-link" href="{% url 'search' %}">
                         <i class="fas fa-search me-1"></i>Search
                     </a>
                 </li>
+
                 {% if user.is_authenticated %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'borrowing:borrow_list' %}">
-                        <i class="fas fa-book-reader me-1"></i>Borrowing
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'reservations:seat_map' %}">
-                        <i class="fas fa-chair me-1"></i>Seats
-                    </a>
-                </li>
-                {% if user.role in 'librarian,admin' %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'analytics:dashboard' %}">
-                        <i class="fas fa-chart-bar me-1"></i>Analytics
-                    </a>
-                </li>
-                {% endif %}
+
+                    {% if user.role in 'librarian,admin' %}
+                    <!-- Librarian/Admin Borrowing Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fas fa-book-reader me-1"></i>Borrowing
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'borrowing:borrow_list' %}">
+                                    <i class="fas fa-list me-2" style="color:#0284c7;"></i>All Records
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'borrowing:issue_book' %}">
+                                    <i class="fas fa-plus me-2" style="color:#16a34a;"></i>Issue Book
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'borrowing:book_copies' %}">
+                                    <i class="fas fa-qrcode me-2" style="color:#1a1a2e;"></i>QR Codes
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'borrowing:qr_scan' %}">
+                                    <i class="fas fa-camera me-2" style="color:#7c3aed;"></i>Scan QR
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'borrowing:borrow_history' %}">
+                                    <i class="fas fa-history me-2" style="color:#d97706;"></i>History
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    {% else %}
+                    <!-- Member Borrowing Link -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'borrowing:borrow_list' %}">
+                            <i class="fas fa-book-reader me-1"></i>Borrowing
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reservations:seat_map' %}">
+                            <i class="fas fa-chair me-1"></i>Seats
+                        </a>
+                    </li>
+
+                    {% if user.role in 'librarian,admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'analytics:dashboard' %}">
+                            <i class="fas fa-chart-bar me-1"></i>Analytics
+                        </a>
+                    </li>
+                    {% endif %}
+
                 {% endif %}
             </ul>
 
-            <form class="d-flex me-3" action="{% url 'catalog:search' %}" method="GET">
-                <input class="form-control me-0" type="search" name="q" placeholder="Search books..." style="width:200px;border-radius:8px 0 0 8px;">
+            <form class="d-flex me-3" action="{% url 'search' %}" method="GET">
+                <input class="form-control me-0" type="search" name="q" placeholder="Search books..."
+                       style="width:200px;border-radius:8px 0 0 8px;">
                 <button class="btn btn-outline-light" type="submit" style="border-radius:0 8px 8px 0;">
                     <i class="fas fa-search"></i>
                 </button>
@@ -78,21 +123,60 @@
                         <li class="px-3 py-2 border-bottom mb-1">
                             <small class="text-muted" style="font-size:0.75rem;">Signed in as</small>
                             <p class="mb-0 fw-bold" style="font-size:0.88rem;">{{ user.username }}</p>
+                            <span style="font-size:0.75rem;background:#e8b86d;color:#1a1a2e;padding:1px 8px;border-radius:10px;font-weight:600;">
+                                {{ user.role|title }}
+                            </span>
                         </li>
-                        <li><a class="dropdown-item" href="{% url 'users:dashboard' %}"><i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard</a></li>
-                        <li><a class="dropdown-item" href="{% url 'users:profile' %}"><i class="fas fa-user me-2 text-primary"></i>Profile</a></li>
-                        <li><a class="dropdown-item" href="{% url 'fines:fine_list' %}"><i class="fas fa-money-bill me-2 text-warning"></i>My Fines</a></li>
-                        <li><a class="dropdown-item" href="{% url 'reservations:my_bookings' %}"><i class="fas fa-chair me-2 text-success"></i>My Bookings</a></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'users:dashboard' %}">
+                                <i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'users:profile' %}">
+                                <i class="fas fa-user me-2 text-primary"></i>Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'fines:fine_list' %}">
+                                <i class="fas fa-money-bill me-2 text-warning"></i>My Fines
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'reservations:my_bookings' %}">
+                                <i class="fas fa-chair me-2 text-success"></i>My Bookings
+                            </a>
+                        </li>
+                        {% if user.role in 'librarian,admin' %}
+                        <li>
+                            <a class="dropdown-item" href="{% url 'users:member_list' %}">
+                                <i class="fas fa-users me-2" style="color:#7c3aed;"></i>Members
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user.role == 'admin' %}
+                        <li>
+                            <a class="dropdown-item" href="/admin/">
+                                <i class="fas fa-cog me-2" style="color:#dc2626;"></i>Admin Panel
+                            </a>
+                        </li>
+                        {% endif %}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'users:logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </li>
                     </ul>
                 </li>
+
                 {% else %}
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'users:login' %}">Login</a>
                 </li>
                 <li class="nav-item ms-2">
-                    <a class="btn btn-sm" href="{% url 'users:register' %}" style="background:#e8b86d;color:#1a1a2e;font-weight:600;border-radius:8px;padding:7px 16px;">
+                    <a class="btn btn-sm" href="{% url 'users:register' %}"
+                       style="background:#e8b86d;color:#1a1a2e;font-weight:600;border-radius:8px;padding:7px 16px;">
                         <i class="fas fa-user-plus me-1"></i>Register
                     </a>
                 </li>
@@ -129,9 +213,12 @@
             <div class="col-md-4 mb-3">
                 <h6 style="color:#e8b86d;">Quick Links</h6>
                 <ul class="list-unstyled small">
-                    <li><a href="{% url 'catalog:book_list' %}" style="color:#94a3b8;text-decoration:none;">Browse Books</a></li>
-                    <li><a href="{% url 'catalog:search' %}" style="color:#94a3b8;text-decoration:none;">Search</a></li>
+                    <li><a href="{% url 'book_list' %}" style="color:#94a3b8;text-decoration:none;">Browse Books</a></li>
+                    <li><a href="{% url 'search' %}" style="color:#94a3b8;text-decoration:none;">Search</a></li>
                     <li><a href="{% url 'reservations:seat_map' %}" style="color:#94a3b8;text-decoration:none;">Book a Seat</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'recommendations' %}" style="color:#94a3b8;text-decoration:none;">Recommendations</a></li>
+                    {% endif %}
                 </ul>
             </div>
             <div class="col-md-4 mb-3">
@@ -143,7 +230,9 @@
             </div>
         </div>
         <hr style="border-color:rgba(255,255,255,0.1);">
-        <p class="text-center small mb-0" style="color:#64748b;">© 2024 Smart Library. Built with Django & PostgreSQL.</p>
+        <p class="text-center small mb-0" style="color:#64748b;">
+            © 2024 Smart Library. Built with Django & PostgreSQL.
+        </p>
     </div>
 </footer>
 

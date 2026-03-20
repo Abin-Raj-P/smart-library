@@ -7,42 +7,106 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div style="background:#fff;border-radius:14px;border:1px solid #e5e0d8;box-shadow:0 8px 30px rgba(0,0,0,0.1);overflow:hidden;">
-                    
-                    <!-- Card Header -->
+
+                    <!-- Header -->
                     <div style="background:#1a1a2e;padding:32px;text-align:center;">
                         <i class="fas fa-user-plus fa-3x mb-3" style="color:#e8b86d;"></i>
                         <h3 style="color:#fff;margin-bottom:4px;">Create Account</h3>
-                        <p style="color:#94a3b8;font-size:0.88rem;margin:0;">Join Smart Library today — it's free</p>
+                        <p style="color:#94a3b8;font-size:0.88rem;margin:0;">Join Smart Library today</p>
                     </div>
 
-                    <!-- Card Body -->
+                    <!-- Body -->
                     <div style="padding:36px;">
-                        <form method="POST">
+
+                        <!-- Show form errors at top -->
+                        {% if form.errors %}
+                        <div class="alert" style="background:#fee2e2;border:none;border-radius:10px;padding:14px 18px;margin-bottom:20px;">
+                            <i class="fas fa-exclamation-circle me-2" style="color:#dc2626;"></i>
+                            <span style="color:#dc2626;font-size:0.88rem;font-weight:500;">
+                                Please fix the errors below before submitting.
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" novalidate>
                             {% csrf_token %}
+
+                            <!-- Username -->
                             <div class="mb-3">
                                 <label class="form-label">Username</label>
                                 {{ form.username }}
+                                {% if form.username.errors %}
+                                <div style="color:#dc2626;font-size:0.82rem;margin-top:4px;">
+                                    {% for error in form.username.errors %}
+                                    <i class="fas fa-times-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
                             </div>
+
+                            <!-- Email -->
                             <div class="mb-3">
                                 <label class="form-label">Email Address</label>
                                 {{ form.email }}
+                                {% if form.email.errors %}
+                                <div style="color:#dc2626;font-size:0.82rem;margin-top:4px;">
+                                    {% for error in form.email.errors %}
+                                    <i class="fas fa-times-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
                             </div>
+
+                            <!-- Phone -->
                             <div class="mb-3">
-                                <label class="form-label">Phone Number</label>
+                                <label class="form-label">Phone Number <span style="color:#94a3b8;font-size:0.8rem;">(optional)</span></label>
                                 {{ form.phone }}
                             </div>
+
+                            <!-- Password -->
                             <div class="mb-3">
                                 <label class="form-label">Password</label>
                                 {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                <div style="color:#dc2626;font-size:0.82rem;margin-top:4px;">
+                                    {% for error in form.password1.errors %}
+                                    <i class="fas fa-times-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div style="color:#6b7280;font-size:0.78rem;margin-top:4px;">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Min 8 characters. Cannot be entirely numeric.
+                                </div>
                             </div>
+
+                            <!-- Confirm Password -->
                             <div class="mb-4">
                                 <label class="form-label">Confirm Password</label>
                                 {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                <div style="color:#dc2626;font-size:0.82rem;margin-top:4px;">
+                                    {% for error in form.password2.errors %}
+                                    <i class="fas fa-times-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
                             </div>
+
+                            <!-- Non-field errors -->
+                            {% if form.non_field_errors %}
+                            <div style="color:#dc2626;font-size:0.82rem;margin-bottom:16px;">
+                                {% for error in form.non_field_errors %}
+                                <i class="fas fa-times-circle me-1"></i>{{ error }}<br>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
                             <button type="submit" class="btn btn-primary w-100 py-2">
-                                <i class="fas fa-user-plus me-2"></i>Create Account →
+                                <i class="fas fa-user-plus me-2"></i>Create Account
                             </button>
                         </form>
+
                         <div class="text-center mt-4 pt-3" style="border-top:1px solid #e5e0d8;">
                             <p style="color:#6b7280;font-size:0.88rem;margin:0;">
                                 Already have an account?
@@ -50,7 +114,6 @@
                             </p>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>

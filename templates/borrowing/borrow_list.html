@@ -3,49 +3,165 @@
 
 {% block content %}
 <div class="container py-4">
+
+    <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold mb-0">Borrow Records</h2>
-        {% if user.role in 'librarian,admin' %}
-        <a href="{% url 'borrowing:issue_book' %}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>Issue Book
-        </a>
-        {% endif %}
+        <div>
+            <h2 class="fw-bold mb-1">Borrow Records</h2>
+            <p class="text-muted mb-0 small">Track all book borrowing activity</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if user.role in 'librarian,admin' %}
+            <a href="{% url 'borrowing:book_copies' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                <i class="fas fa-qrcode me-1"></i>QR Codes
+            </a>
+            <a href="{% url 'borrowing:qr_scan' %}" class="btn btn-sm" style="border:1px solid #e5e0d8;">
+                <i class="fas fa-camera me-1"></i>Scan QR
+            </a>
+            <a href="{% url 'borrowing:issue_book' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Issue Book
+            </a>
+            {% endif %}
+        </div>
     </div>
-    <div class="card border-0 shadow-sm">
+
+    <!-- Stats row for librarian/admin -->
+    {% if user.role in 'librarian,admin' %}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded text-center" style="background:#dbeafe;">
+                <h4 class="fw-bold mb-0" style="color:#1d4ed8;">{{ records.count }}</h4>
+                <small style="color:#1d4ed8;">Total Records</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded text-center" style="background:#dcfce7;">
+                <h4 class="fw-bold mb-0" style="color:#16a34a;">
+                    {{ records|length }}
+                </h4>
+                <small style="color:#16a34a;">Active</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded text-center" style="background:#fee2e2;">
+                <h4 class="fw-bold mb-0" style="color:#dc2626;">
+                    {% with overdue_count=0 %}{{ overdue_count }}{% endwith %}
+                </h4>
+                <small style="color:#dc2626;">Overdue</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded text-center" style="background:#f5f3ee;">
+                <h4 class="fw-bold mb-0" style="color:#1a1a2e;">
+                    <a href="{% url 'borrowing:borrow_history' %}" style="color:#1a1a2e;text-decoration:none;font-size:0.9rem;">History →</a>
+                </h4>
+                <small style="color:#6b7280;">View All</small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm" style="border-radius:14px;overflow:hidden;">
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead class="table-light">
+                    <thead style="background:#fafaf8;">
                         <tr>
-                            <th>Book</th>
-                            <th>Member</th>
-                            <th>Borrow Date</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Book</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Member</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Borrow Date</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Due Date</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Status</th>
+                            <th style="padding:14px 20px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:#6b7280;font-weight:600;border-bottom:1px solid #e5e0d8;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for record in records %}
-                        <tr>
-                            <td>{{ record.book_copy.book.title }}</td>
-                            <td>{{ record.user.username }}</td>
-                            <td>{{ record.borrow_date|date:"d M Y" }}</td>
-                            <td>{{ record.due_date|date:"d M Y" }}</td>
-                            <td>
-                                <span class="badge bg-{% if record.status == 'active' %}success{% elif record.status == 'overdue' %}danger{% elif record.status == 'returned' %}secondary{% else %}warning{% endif %}">
+                        <tr style="border-bottom:1px solid #f0ede8;">
+                            <td style="padding:14px 20px;">
+                                <strong style="font-size:0.9rem;">{{ record.book_copy.book.title }}</strong>
+                                <br>
+                                <small style="color:#6b7280;font-family:monospace;">{{ record.book_copy.copy_number }}</small>
+                            </td>
+                            <td style="padding:14px 20px;">
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <div style="width:28px;height:28px;border-radius:50%;background:#e8b86d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:#1a1a2e;flex-shrink:0;">
+                                        {{ record.user.username|first|upper }}
+                                    </div>
+                                    {{ record.user.username }}
+                                </div>
+                            </td>
+                            <td style="padding:14px 20px;font-size:0.9rem;">
+                                {{ record.borrow_date|date:"d M Y" }}
+                            </td>
+                            <td style="padding:14px 20px;font-size:0.9rem;">
+                                {% if record.is_overdue %}
+                                <span style="color:#dc2626;font-weight:600;">
+                                    {{ record.due_date|date:"d M Y" }}
+                                    <br>
+                                    <small>{{ record.days_overdue }} days overdue</small>
+                                </span>
+                                {% else %}
+                                {{ record.due_date|date:"d M Y" }}
+                                {% endif %}
+                            </td>
+                            <td style="padding:14px 20px;">
+                                {% if record.status == 'active' %}
+                                <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">
+                                    <i class="fas fa-circle me-1" style="font-size:0.5rem;"></i>Active
+                                </span>
+                                {% elif record.status == 'overdue' %}
+                                <span style="background:#fee2e2;color:#dc2626;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">
+                                    <i class="fas fa-exclamation-circle me-1"></i>Overdue
+                                </span>
+                                {% elif record.status == 'returned' %}
+                                <span style="background:#f1f5f9;color:#64748b;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">
+                                    <i class="fas fa-check me-1"></i>Returned
+                                </span>
+                                {% else %}
+                                <span style="background:#fef3c7;color:#d97706;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;">
                                     {{ record.status|title }}
                                 </span>
-                            </td>
-                            <td>
-                                {% if record.status == 'active' and user.role in 'librarian,admin' %}
-                                <a href="{% url 'borrowing:return_book' record.pk %}" class="btn btn-sm btn-outline-success">Return</a>
                                 {% endif %}
+                            </td>
+                            <td style="padding:14px 20px;">
+                                <div class="d-flex gap-1 flex-wrap">
+                                    {% if record.status == 'active' and user.role in 'librarian,admin' %}
+                                    <a href="{% url 'borrowing:return_book' record.pk %}"
+                                       class="btn btn-sm"
+                                       style="background:#dcfce7;color:#16a34a;border:none;border-radius:6px;font-size:0.78rem;padding:4px 10px;">
+                                        <i class="fas fa-undo me-1"></i>Return
+                                    </a>
+                                    {% endif %}
+                                    {% if user.role in 'librarian,admin' %}
+                                    <a href="{% url 'borrowing:generate_qr' record.book_copy.id %}"
+                                       class="btn btn-sm"
+                                       style="background:#1a1a2e;color:#e8b86d;border:none;border-radius:6px;font-size:0.78rem;padding:4px 10px;">
+                                        <i class="fas fa-qrcode me-1"></i>QR
+                                    </a>
+                                    {% endif %}
+                                    {% if record.status == 'overdue' and user.role in 'librarian,admin' %}
+                                    <a href="{% url 'fines:fine_list' %}"
+                                       class="btn btn-sm"
+                                       style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;font-size:0.78rem;padding:4px 10px;">
+                                        <i class="fas fa-money-bill me-1"></i>Fine
+                                    </a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No borrow records found.</td>
+                            <td colspan="6" style="text-align:center;padding:60px 20px;color:#6b7280;">
+                                <i class="fas fa-inbox fa-4x d-block mb-3" style="color:#e5e0d8;"></i>
+                                <h5 style="color:#6b7280;margin-bottom:8px;">No borrow records found</h5>
+                                {% if user.role in 'librarian,admin' %}
+                                <a href="{% url 'borrowing:issue_book' %}" class="btn btn-primary btn-sm mt-2">
+                                    <i class="fas fa-plus me-1"></i>Issue First Book
+                                </a>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -53,5 +169,6 @@
             </div>
         </div>
     </div>
+
 </div>
 {% endblock %}

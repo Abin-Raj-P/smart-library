@@ -24,7 +24,7 @@
                     <p class="text-muted small">{% for a in book.authors.all %}{{ a.full_name }}{% endfor %}</p>
                 </div>
                 <div class="card-footer bg-white border-0">
-                    <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+                    <a href="{% url 'book_detail' book.slug %}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
                 </div>
             </div>
         </div>
@@ -32,7 +32,7 @@
         <div class="col-12 text-center py-5">
             <i class="fas fa-star fa-4x text-muted mb-3"></i>
             <h5 class="text-muted">Borrow some books first to get recommendations!</h5>
-            <a href="{% url 'catalog:book_list' %}" class="btn btn-primary mt-3">Browse Books</a>
+            <a href="{% url 'book_list' %}" class="btn btn-primary mt-3">Browse Books</a>
         </div>
         {% endfor %}
     </div>

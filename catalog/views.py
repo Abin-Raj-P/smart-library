@@ -54,13 +54,13 @@ def book_detail_view(request, slug):
 def add_book_view(request):
     if request.user.role not in ('librarian', 'admin'):
         messages.error(request, 'Access denied.')
-        return redirect('catalog:book_list')
+        return redirect('book_list')
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, 'Book added successfully!')
-            return redirect('catalog:book_list')
+            return redirect('book_list')
     else:
         form = BookForm()
     return render(request, 'catalog/add_book.html', {'form': form})
@@ -70,14 +70,14 @@ def add_book_view(request):
 def edit_book_view(request, slug):
     if request.user.role not in ('librarian', 'admin'):
         messages.error(request, 'Access denied.')
-        return redirect('catalog:book_list')
+        return redirect('book_list')
     book = get_object_or_404(Book, slug=slug)
     if request.method == 'POST':
         form = BookForm(request.POST, request.FILES, instance=book)
         if form.is_valid():
             form.save()
             messages.success(request, 'Book updated successfully!')
-            return redirect('catalog:book_detail', slug=book.slug)
+            return redirect('book_detail', slug=book.slug)
     else:
         form = BookForm(instance=book)
     return render(request, 'catalog/edit_book.html', {'form': form, 'book': book})
@@ -87,12 +87,12 @@ def edit_book_view(request, slug):
 def delete_book_view(request, slug):
     if request.user.role != 'admin':
         messages.error(request, 'Access denied.')
-        return redirect('catalog:book_list')
+        return redirect('book_list')
     book = get_object_or_404(Book, slug=slug)
     if request.method == 'POST':
         book.delete()
         messages.success(request, 'Book deleted successfully!')
-        return redirect('catalog:book_list')
+        return redirect('book_list')
     return render(request, 'catalog/delete_book.html', {'book': book})
 
 
@@ -136,7 +136,7 @@ def download_book_view(request, slug):
     book = get_object_or_404(Book, slug=slug)
     if not book.digital_file:
         messages.error(request, 'No digital file available for this book.')
-        return redirect('catalog:book_detail', slug=slug)
+        return redirect('book_detail', slug=slug)
     file_path = book.digital_file.path
     if not os.path.exists(file_path):
         raise Http404("File not found.")
