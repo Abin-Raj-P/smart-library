@@ -15,9 +15,14 @@ def login_view(request):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = authenticate(request, username=username, password=password)
+            user = authenticate(
+                request,
+                username=username,
+                password=password,
+                backend='django.contrib.auth.backends.ModelBackend'
+            )
             if user:
-                login(request, user)
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                 messages.success(request, f'Welcome back, {user.username}!')
                 return redirect('users:dashboard')
             else:
@@ -46,13 +51,13 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            # Specify the backend explicitly
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
             messages.success(request, 'Account created successfully!')
             return redirect('users:dashboard')
     else:
         form = RegisterForm()
     return render(request, 'users/register.html', {'form': form})
-
 
 @login_required
 def profile_view(request):
